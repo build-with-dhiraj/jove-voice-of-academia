@@ -92,6 +92,10 @@ jobs:
         # without having to read the script.
         run: uv run python -m pipeline.weekly_delta --max-cost-usd 30
 
+      - name: Fail on zero threads
+        # A green run that fetched nothing (missing secrets) is worse than a red one.
+        run: python3 -c "import json,sys; n=json.load(open('dashboard/data/latest.json'))['total_threads']; print('total_threads', n); sys.exit(0 if n > 0 else 1)"
+
       - name: Commit aggregate and last_run.json
         # Both files are gitignored locally (developer machines should
         # not pollute their working tree with run artifacts), but the
